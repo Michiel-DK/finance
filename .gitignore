@@ -8,3 +8,5 @@
 *DS_Store
 *.csv
 json_data/
+output_*.txt
+*output_raw_llm.txt
