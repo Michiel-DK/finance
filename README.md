@@ -70,4 +70,4 @@ notebooks/         # EDA, clustering, RAG experiments
 
 ---
 
-<sub>Documentation and repo cleanup done with the help of [Claude Code](https://claude.com/claude-code).</sub>
+<sub>Original pipeline (2023–24) written by me; documentation and repo cleanup done with the help of [Claude Code](https://claude.com/claude-code).</sub>
