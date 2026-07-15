@@ -1,8 +1,19 @@
 # Earnings-Call Summarization with a Local LLM
 
+> ⚠️ **Portfolio showcase — illustrative, not a benchmark.** The headline BERTScore
+> figure comes from a **single transcript (n=1)**, and the "LexRank baseline" column
+> is actually the local LLM run on lexrank-*preprocessed* input — not a pure
+> extractive baseline — so it isn't the comparison it appears to be. Read this as a
+> local-LLM/LangChain/Chroma pipeline demo, not a validated result. (The class-based
+> `Summarizer` entry point is currently broken; use the module's `__main__`.)
+
 An end-to-end pipeline that pulls company **earnings-call transcripts**, summarizes them with a **local LLM** (no API costs, data stays on-box), stores the summaries in a vector database, and **quantitatively evaluates** the summaries against an extractive baseline.
 
-> **Result:** the local LLM (`gpt4all-falcon-q4_0`) beats a classic **LexRank** extractive baseline on BERTScore — F1 **0.462 vs. 0.437** — showing a small quantized model running locally can outperform a traditional extractive summarizer on financial text.
+> **Illustrative result (n=1):** on a single transcript, the local LLM
+> (`gpt4all-falcon-q4_0`) on raw input scored BERTScore F1 **0.462** vs. **0.437** for
+> the same LLM on lexrank-preprocessed input. This is a pipeline sanity-check on one
+> example, **not** a benchmark of local-LLM-vs-extractive summarization — see the note
+> above.
 
 ---
 
