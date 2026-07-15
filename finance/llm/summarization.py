@@ -29,7 +29,7 @@ class Summarizer():
         callbacks = [FinalStreamingStdOutCallbackHandler()] 
 
         # Verbose is required to pass to the callback manager
-        llm = GPT4All(model=local_path, callbacks=callbacks, verbose=True)
+        llm = GPT4All(model=self.model_path, callbacks=callbacks, verbose=True)
         
         self.llm = llm
 

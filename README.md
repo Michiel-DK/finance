@@ -4,10 +4,9 @@
 > figure comes from a **single transcript (n=1)**, and the "LexRank baseline" column
 > is actually the local LLM run on lexrank-*preprocessed* input — not a pure
 > extractive baseline — so it isn't the comparison it appears to be. Read this as a
-> local-LLM/LangChain/Chroma pipeline demo, not a validated result. (The class-based
-> `Summarizer` entry point is currently broken; use the module's `__main__`.)
+> local-LLM/LangChain/Chroma pipeline demo, not a validated result.
 
-An end-to-end pipeline that pulls company **earnings-call transcripts**, summarizes them with a **local LLM** (no API costs, data stays on-box), stores the summaries in a vector database, and **quantitatively evaluates** the summaries against an extractive baseline.
+An end-to-end pipeline that pulls company **earnings-call transcripts**, summarizes them with a **local LLM** (no API costs, data stays on-box), writes the summary to disk, and **quantitatively evaluates** the summaries against an extractive baseline.
 
 > **Illustrative result (n=1):** on a single transcript, the local LLM
 > (`gpt4all-falcon-q4_0`) on raw input scored BERTScore F1 **0.462** vs. **0.437** for
@@ -20,18 +19,21 @@ An end-to-end pipeline that pulls company **earnings-call transcripts**, summari
 ## Architecture
 
 ```
-  Transcript source ──▶ MongoDB ──▶ LangChain summarizer ──▶ ChromaDB ──▶ Evaluation
-   (global exchanges)   (raw text &   (local GPT4All,        (vector      (BERTScore vs
-                         metrics)      map-reduce chains)      store)       LexRank)
+  Transcript source ──▶ ChromaDB ──────▶ LangChain summarizer ──▶ summary .txt ──▶ Evaluation
+   (NASDAQ/NYSE/PNK)    (transcripts,     (local GPT4All,          (on disk)        (BERTScore vs
+                         vector store)     map-reduce chains)                        LexRank)
+
+  MongoDB holds tabular financials (key metrics, ratios, prices, profiles) — separate
+  from the transcript-summarization flow above.
 ```
 
 Four cleanly separated layers, each its own package:
 
 | Layer | Path | What it does |
 |---|---|---|
-| **Ingestion / storage** | `finance/mongo/` | Extract, insert, and update transcripts + financial metrics in MongoDB across 11 exchanges (NASDAQ, NYSE, LSE, JPX, HKSE, NSE, ASX, TSX, EURONEXT, XETRA, PNK) |
-| **Summarization** | `finance/llm/` | Local **GPT4All** model orchestrated with **LangChain** map-reduce / stuff document chains to summarize long transcripts |
-| **Vector store** | `finance/chroma/` | Index summaries + descriptions in **ChromaDB** for retrieval |
+| **Ingestion / storage** | `finance/mongo/` | Extract, insert, and update **tabular financials** (key metrics, ratios, prices, company profiles) in MongoDB. `EXCHANGE_LS` lists 11 exchanges (NASDAQ, NYSE, LSE, JPX, HKSE, NSE, ASX, TSX, EURONEXT, XETRA, PNK), but runs use NASDAQ/NYSE/PNK |
+| **Summarization** | `finance/llm/` | Local **GPT4All** model orchestrated with **LangChain** map-reduce / stuff document chains to summarize long transcripts pulled from ChromaDB |
+| **Vector store** | `finance/chroma/` | Index **transcripts** + company descriptions in **ChromaDB**; transcripts are the summarizer's input |
 | **Evaluation** | `finance/llm/evaluation.py` | Score generated summaries with **BERTScore** against a LexRank baseline |
 
 ## Evaluation — BERTScore
@@ -60,7 +62,7 @@ pip install -r requirements.txt
 Then set `MONGO_CONNECTION_STRING` in your environment and place the GGUF model under `llm_models/`. Core entry points:
 
 ```python
-from finance.mongo.extraction import query_mongodb      # pull transcripts
+from finance.mongo.extraction import query_mongodb      # pull tabular financials
 from finance.llm.summarization import Summarizer         # local-LLM summaries
 # evaluation + Chroma insertion in finance/llm and finance/chroma
 ```
@@ -71,9 +73,9 @@ Exploratory notebooks (clustering, LexRank, RAG principles, price analysis) live
 
 ```
 finance/
-├── mongo/        # transcript & metrics ingestion (extraction, insertion, update)
+├── mongo/        # tabular-financials ingestion (extraction, insertion, update)
 ├── llm/          # local-LLM summarization, preprocessing, evaluation
-├── chroma/       # vector-store insertion & descriptions
+├── chroma/       # vector-store insertion (transcripts & descriptions)
 └── params.py     # exchanges, Mongo client, config
 docker-compose.yml
 notebooks/         # EDA, clustering, RAG experiments
