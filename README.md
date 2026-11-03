@@ -1,3 +1,28 @@
+# finance: earnings-call summaries with a local LLM (2023-2024, frozen)
+
+> **Frozen in time.** Code written by hand between December 2023 and September 2024 and not touched since.
+> No coding agent was involved; the commit history carries no agent trailers. In November 2026 this note and
+> a LICENSE file were added so the repo could be made public. Nothing else changed, including the pinned
+> 2023-era dependencies, which may no longer install cleanly.
+
+**What it was.** My first project with a language model. Earnings-call transcripts and financial ratios come
+from the Financial Modeling Prep API into MongoDB. Transcripts are chunked, embedded with MiniLM-L6 and stored
+in ChromaDB. A local GPT4All Falcon model (q4_0 GGUF, no GPU) summarises each transcript through a LangChain
+map-reduce chain into challenges and positives. The summaries are scored with BERTScore against a LexRank
+extractive baseline on the same transcripts.
+
+**What came out.** The local model beat LexRank by a small margin on one setup: F1 0.46 against 0.44 (table
+below). That is one run on one model, not a benchmark, and there is no held-out set.
+
+**What it is not.** No tests, no evaluation beyond that table, one model, one prompt. Running it needs an FMP
+API key in `API_KEY`, a Mongo connection string in `MONGO_CONNECTION_STRING`, the services in
+`docker-compose.yml`, and the GGUF model file under `llm_models/`.
+
+**Why it is public.** It dates the start of my LLM work and shows what the code looked like before any agent
+wrote a line of it. The work that followed is on the profile: [github.com/Michiel-DK](https://github.com/Michiel-DK).
+
+---
+
 # Earnings-Call Summarization with a Local LLM
 
 > ⚠️ **Portfolio showcase, illustrative not a benchmark.** The headline BERTScore figure comes from a single transcript (n=1), and the "LexRank baseline" column is actually the local LLM run on lexrank-preprocessed input, not a pure extractive baseline, so it isn't the comparison it appears to be. Read this as a local-LLM/LangChain/Chroma pipeline demo, not a validated result.
